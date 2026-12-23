@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stylized Tower Defence Pack | RetroStyle Games</title>
+<meta name="description" content="268 unique meshes, six towers with three upgrade levels, three rigged enemies. For Unreal Engine 5.8, Unity 6 and any FBX pipeline.">
+<link rel="preload" href="f/passion-one-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="lane" id="lane">
+  <a class="brand" href="#top" aria-label="RetroStyle Games, back to top"><img src="i/Logo-RSG-Black.svg" alt="RetroStyle Games"></a>
+  <nav class="road" aria-label="Case sections">
+    <img class="cave" src="i/Spawner_Cave_Material.webp" alt="">
+    <div class="track"><i class="walked"></i>
+      <a href="#fit" style="--p:10%"><b>1</b><span>The fit</span></a>
+      <a href="#towers" style="--p:30%"><b>2</b><span>In the pack</span></a>
+      <a href="#game" style="--p:50%"><b>3</b><span>In game</span></a>
+      <a href="#editions" style="--p:70%"><b>4</b><span>Free or full</span></a>
+      <a href="#get" style="--p:90%"><b>5</b><span>Get it</span></a>
+      <img class="runner" src="i/Enemy_Runner_Material.webp" alt="">
+    </div>
+    <img class="fort" src="i/Fortress_L3_Material.webp" alt="">
+  </nav>
+  <a class="btn small" href="#get">Get the pack</a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-t">
+    <h1>Your tower defence, already built up to level three.</h1>
+    <div>
+      <p>Stylized Tower Defence Pack: towers, enemies, a fortress and the island they fight over. Ready for Unreal Engine 5.8, Unity 6 and any FBX pipeline.</p>
+      <p class="acts"><a class="btn" href="#get">Get the full pack</a><a class="btn ghost" href="#get">Download Free</a></p>
+    </div>
+  </div>
+  <video class="isle" src="v/hero.mp4" poster="v/hero.jpg" autoplay muted loop playsinline aria-label="A tower defence island upgrading through three levels"></video>
+</section>
+
+<section id="fit" class="wrap fit">
+  <h2>Made for games seen from above</h2>
+  <div class="fit-g">
+    <p class="lead">Every silhouette is built to read from a gameplay camera. You can tell a frost tower from a lightning tower at a glance, at any upgrade level.</p>
+    <dl>
+      <div><dt>Genre</dt><dd>Tower defence, castle defence, lane strategy, roguelite with base building</dd></div>
+      <div><dt>Style</dt><dd>Stylized, game-ready PBR with 2K atlases</dd></div>
+      <div><dt>Budget</dt><dd>2 to 5,952 triangles per asset</dd></div>
+      <div><dt>Engines</dt><dd>Unreal Engine 5.8, Unity 6000.4 (URP, HDRP, Built-in), FBX for Blender, Maya and Godot</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="towers" class="bench">
+  <div class="wrap">
+    <h2>Drag to upgrade</h2>
+    <p class="lead">Six tower families and a fortress. Each one has three levels, so players see what they paid for.</p>
+    <div class="bench-g">
+      <div>
+        <div class="seg" role="group" aria-label="Comparison mode"><button data-m="lvl" aria-pressed="true">Level 1 to level 3</button><button data-m="wire" aria-pressed="false">Wireframe to final</button></div>
+        <div class="cmp" id="cmp">
+          <img class="b" alt="">
+          <div class="clip"><img class="a" alt=""></div>
+          <span class="tag l"></span><span class="tag r"></span>
+          <i class="bar" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5 3 12l6 7M15 5l6 7-6 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+          <input type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+        </div>
+      </div>
+      <ul class="pick" id="pick"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="effects">
+  <div class="wrap">
+    <h2>Every tower fires its own way</h2>
+    <p class="lead">12 Niagara effects cover projectiles, impacts, fire, frost, lightning and the totem aura.</p>
+  </div>
+  <div class="fx wrap" id="fx"></div>
+  <div class="wrap foes">
+    <h2>Three enemies, fifteen animations</h2>
+    <p class="lead">Idle, move, attack, hit and defeat for each one. All clips play in place, so your code decides the speed.</p>
+    <div class="foe-g" id="foes"></div>
+  </div>
+</section>
+
+<section class="wrap turn" id="inspect">
+  <div class="turn-t">
+    <h2>Turn it around</h2>
+    <p class="lead">These are the real models from the pack, running in your browser. Drag to rotate, pinch or scroll with Ctrl to zoom.</p>
+    <div class="seg col" id="models" role="group" aria-label="Model"></div>
+    <div class="seg" id="clips" role="group" aria-label="Animation"></div>
+    <p class="fact" id="fact"></p>
+  </div>
+  <div class="stage" id="stage"><canvas></canvas><p class="load">Loading model</p></div>
+</section>
+
+<section class="wrap count">
+  <h2>What lands in your project</h2>
+  <ul>
+    <li><b>268</b> unique meshes</li><li><b>172</b> Unity prefabs</li><li><b>12</b> demo scenes</li><li><b>439</b> FBX files</li><li><b>175</b> PBR textures</li><li><b>113</b> Unreal material instances</li>
+  </ul>
+  <p>Towers, fortress and spawner cave, plus cliffs, waterfalls, rivers, bridges, paths, trees, rocks and foliage to build the map around them.</p>
+</section>
+
+<section id="game" class="game">
+  <video src="v/combat.mp4" poster="v/combat.jpg" autoplay muted loop playsinline aria-label="Towers fighting enemies in engine"></video>
+  <div class="wrap game-t">
+    <h2>This is it, in game</h2>
+    <p class="lead">No concept art and no paint-over. Pick a stage of the campaign to see the same kit at another level.</p>
+    <figure class="lvl"><img id="lvl" src="i/Gameplay60_Showcase1_01.webp" alt="Stage one island with wooden fortress"><figcaption class="seg" id="lvls" role="group" aria-label="Campaign stage"><button data-i="1" aria-pressed="true">Stage 1</button><button data-i="2" aria-pressed="false">Stage 2</button><button data-i="3" aria-pressed="false">Stage 3</button></figcaption></figure>
+  </div>
+</section>
+
+<section id="editions" class="wrap ed">
+  <h2>Try the first level free</h2>
+  <p class="lead">Free is a playable starter: one island, two towers, one enemy. The full pack is the whole campaign, for commercial use.</p>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col"><span class="vh">Content</span></th><th scope="col">Free</th><th scope="col">Full pack</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Unique meshes</th><td>71</td><td>268</td></tr>
+      <tr><th scope="row">Tower families, three levels each</th><td>2: Ballista, Cannon</td><td>6: adds Flame, Frost, Lightning, Totem</td></tr>
+      <tr><th scope="row">Royal Fortress</th><td>Level 1</td><td>Levels 1, 2 and 3</td></tr>
+      <tr><th scope="row">Rigged enemies</th><td>1: Runner</td><td>3: Runner, Crusher, Slime</td></tr>
+      <tr><th scope="row">Animation clips</th><td>5</td><td>15</td></tr>
+      <tr><th scope="row">Niagara effects</th><td>5</td><td>12</td></tr>
+      <tr><th scope="row">PBR textures</th><td>75</td><td>175</td></tr>
+      <tr><th scope="row">Demo content</th><td>Level 1 island</td><td>12 Unity demo scenes</td></tr>
+      <tr><th scope="row">Engines</th><td colspan="2">Unreal Engine 5.8, Unity 6000.4, FBX</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="get" class="get">
+  <div class="wrap">
+    <img src="i/Fortress_L3_Material.webp" alt="Royal Fortress, level three" loading="lazy">
+    <div><h2>Hold the gate</h2>
+    <p class="lead">Start with the free island today. When you need all six towers, the full pack ships for the same engines and formats.</p>
+    <p class="acts"><a class="btn" href="https://retrostylegames.com/" target="_blank" rel="noopener">Get the full pack</a><a class="btn ghost" href="https://retrostylegames.com/" target="_blank" rel="noopener">Download Free</a></p></div>
+  </div>
+</section>
+<section id="formats" class="wrap fmt">
+  <h2>One case, four platforms</h2>
+  <p class="lead">Same models, same type, same colours. What changes is the job: Behance tells the story, ArtStation shows the craft, Instagram stops the thumb.</p>
+
+  <div class="f-row">
+    <div><h3>Instagram Reel</h3><p>16 seconds, 1080 × 1920. The first cut opens on the threat, the text stays inside the safe area, and the island upgrades before the call to action.</p></div>
+    <video class="reel" src="v/reel.mp4" poster="v/reel.jpg" autoplay muted loop playsinline controls></video>
+  </div>
+  <div class="f-head"><h3>Instagram carousel and post</h3><p>1080 × 1350. Each slide gives one reason to swipe: threat, tower, upgrade, element, free edition, map.</p></div>
+  <div class="strip" tabindex="0" aria-label="Instagram slides"><img src="s/ig_1.webp" alt="Carousel slide 1" loading="lazy"><img src="s/ig_2.webp" alt="Carousel slide 2" loading="lazy"><img src="s/ig_3.webp" alt="Carousel slide 3" loading="lazy"><img src="s/ig_4.webp" alt="Carousel slide 4" loading="lazy"><img src="s/ig_5.webp" alt="Carousel slide 5" loading="lazy"><img src="s/ig_6.webp" alt="Carousel slide 6" loading="lazy"><img src="s/ig_post.webp" alt="Single post: Hold the gate" loading="lazy"></div>
+  <div class="f-head"><h3>ArtStation</h3><p>1920 × 1080 stills with a square thumbnail. Almost no copy, because artists and art leads look for wireframes, levels and rigs.</p></div>
+  <div class="as"><img src="s/as_1.webp" alt="Gameplay view" loading="lazy" class="big"><img src="s/as_thumb.webp" alt="Square thumbnail" loading="lazy"><img src="s/as_2.webp" alt="Tower families" loading="lazy"><img src="s/as_3.webp" alt="Final and wireframe" loading="lazy"><img src="s/as_4.webp" alt="Rigged enemies" loading="lazy"><img src="s/as_5.webp" alt="Flame tower in game" loading="lazy"></div>
+  <div class="f-head"><h3>Behance</h3><p>1400 px modules that read top to bottom as a short design story. Scroll inside the frame.</p></div>
+  <div class="be" tabindex="0" aria-label="Behance project preview"><img src="s/be_1.webp" alt="Behance module 1" loading="lazy"><img src="s/be_2.webp" alt="Behance module 2" loading="lazy"><img src="s/be_3.webp" alt="Behance module 3" loading="lazy"><img src="s/be_4.webp" alt="Behance module 4" loading="lazy"><img src="s/be_5.webp" alt="Behance module 5" loading="lazy"><img src="s/be_6.webp" alt="Behance module 6" loading="lazy"><img src="s/be_7.webp" alt="Behance module 7" loading="lazy"></div>
+</section>
+<section id="pipeline" class="pipe"><div class="wrap">
+  <h2>AI built the case. It never touched the art.</h2>
+  <p class="lead">Every tower and enemy you see is an original render, clip or model from the pack. Nothing was redrawn or generated, so nothing is distorted.</p>
+  <ol>
+    <li><h3>Read</h3><p>Claude read the spec sheet and catalogued all 289 files. The numbers on this page come from that sheet.</p></li>
+    <li><h3>Convert</h3><p>Claude wrote Blender scripts that turned the FBX samples into web models with their textures and clips, each around 1 MB.</p></li>
+    <li><h3>Build</h3><p>It wrote the copy and coded the page: the upgrade slider, the 3D viewer and the lane that follows your scroll.</p></li>
+    <li><h3>Repack</h3><p>One card template and one FFmpeg script export every social format. Change a line of copy, run it again, and all formats update.</p></li>
+    <li><h3>Check</h3><p>Each layout was rendered in a real browser on desktop and phone sizes, reviewed, then corrected.</p></li>
+  </ol>
+  <p class="tools">Tools: Claude, Blender (scripted), three.js, FFmpeg. The Reel music is synthesised in code, so there is no licence to clear.</p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">Entry for the RetroStyle Games AI Designer Contest, December 2026, by Mykola Leliuk. All game art belongs to RetroStyle Games.</div></footer>
+<script src="app.js" defer></script>
+</body>
+</html>
