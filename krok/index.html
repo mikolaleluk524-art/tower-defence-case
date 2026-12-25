@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Крокодил: адмін</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-secondary-bg-color,#eef3ef);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));--ink:var(--tg-theme-text-color,#13231a);--dim:var(--tg-theme-hint-color,#6d7f74);--go:#2f9e5b;--red:var(--tg-theme-destructive-text-color,#d64545);--line:color-mix(in srgb,var(--dim) 22%,transparent)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding:14px 14px calc(88px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 2px 14px;display:flex;align-items:center;gap:8px}h1 button{margin-left:auto}h2{font-size:14px;color:var(--dim);font-weight:600;margin:20px 4px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box,.list{background:var(--card);border-radius:16px}.box{padding:14px}.box b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.box span{color:var(--dim);font-size:14px}
+.list{overflow:hidden}.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;min-height:52px}.row+.row{border-top:1px solid var(--line)}.row div{min-width:0;flex:1}.row strong{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--dim);font-size:13px}.row em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+button{cursor:pointer}button.row:active{background:var(--line)}.b{border:0;border-radius:12px;padding:13px 14px;font-family:inherit;font-size:16px;font-weight:600;background:var(--go);color:#fff;width:100%;margin-top:10px}.b.q{background:var(--line);color:var(--ink)}.b.r{background:none;color:var(--red)}.b:disabled{opacity:.5}.i{border:0;background:var(--card);color:var(--ink);border-radius:12px;width:44px;height:44px;font-size:19px}
+textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:inherit;padding:12px}textarea{min-height:92px;resize:vertical;display:block}select{height:48px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;border:0;background:none;color:var(--dim);font:600 12px/1.3 system-ui,sans-serif;padding:6px 0;border-radius:10px}nav button i{display:block;font-style:normal;font-size:21px}nav button.on{color:var(--go)}
+.empty{padding:26px 16px;text-align:center;color:var(--dim)}:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+</style></head><body><main id="m"><p class="empty">Завантажую…</p></main>
+<nav id="n" hidden><button data-t="home"><i>🐊</i>Головна</button><button data-t="chats"><i>💬</i>Чати</button><button data-t="players"><i>🏆</i>Гравці</button><button data-t="pays"><i>⭐</i>Оплати</button></nav>
+<script>
+const tg=window.Telegram.WebApp,$=(s)=>document.querySelector(s),m=$('#m');let D=null,tab='home',C=null;
+tg.ready();tg.expand();
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ask=(t)=>new Promise((r)=>tg.isVersionAtLeast('6.2')?tg.showConfirm(t,r):r(confirm(t)));
+const tell=(t)=>tg.isVersionAtLeast('6.2')?tg.showAlert(t):alert(t);
+const NOW=Math.floor(Date.now()/1000);
+const many=(n,a,b,c)=>{const x=n%10,y=n%100;return `${n} ${x===1&&y!==11?a:x>1&&x<5&&(y<12||y>14)?b:c}`};
+const ago=(t)=>{if(!t)return 'ще не грали';const s=NOW-t;return s<300?'щойно':s<3600?many(Math.floor(s/60),'хвилину','хвилини','хвилин')+' тому':s<86400?many(Math.floor(s/3600),'годину','години','годин')+' тому':many(Math.floor(s/86400),'день','дні','днів')+' тому'};
+const day=(t)=>new Date(t*1000).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const live=(c)=>c.a&&NOW-c.l<300;
+const chatRow=(c,i)=>`<button class="row" data-c="${i}"><div><strong>${c.o?'⭐ ':''}${esc(c.t||'Без назви')}</strong><small>${c.m<0?'бота видалили':live(c)?'🟢 грають зараз':ago(c.l)} · ${many(c.n,'гравець','гравці','гравців')}</small></div><em>${c.w} 🎯</em></button>`;
+const box=(n,t)=>`<div class="box"><b>${n}</b><span>${t}</span></div>`;
+const list=(a,f,none)=>`<div class="list">${a.length?a.map(f).join(''):`<p class="empty">${none}</p>`}</div>`;
+const V={
+ home:()=>`<h1>🐊 Крокодил<button class="i" data-a="load" aria-label="Оновити">🔄</button></h1><div class="grid">${box(D.sum[0],'чатів')}${box(D.sum[1],'гравців')}${box(D.sum[2],'вгадано слів')}${box(D.sum[3]+' ⭐','зароблено')}${box(D.sum[4],'чатів грали за добу')}${box('+'+D.sum[5],'нових чатів за тиждень')}</div>
+ <h2>Написати всім чатам</h2><div class="box"><textarea id="t" maxlength="1000" placeholder="Наприклад: нові слова до Нового року 🎄"></textarea><button class="b" data-a="all">Надіслати всім</button></div><p class="empty">Дані за ${day(D.t)}</p>`,
+ chats:()=>`<h1>💬 Чати</h1>`+list(D.chats,chatRow,'Ще жодного чату')+(D.sum[0]>D.chats.length?`<p class="empty">Показано ${D.chats.length} найсвіжіших із ${D.sum[0]}</p>`:''),
+ players:()=>`<h1>🏆 Найкращі гравці</h1>`+list(D.players,(p,i)=>`<div class="row"><em>${['🥇','🥈','🥉'][i]||i+1}</em><div><strong>${esc(p[0])}</strong><small>${many(p[2],'чат','чати','чатів')}</small></div><em>${p[1]} 🎯</em></div>`,'Ще ніхто не вгадав'),
+ pays:()=>`<h1>⭐ Оплати</h1>`+list(D.pays,(p,i)=>`<div class="row"><div><strong>${esc(p[4]||'Чат')}</strong><small>${day(p[2])}${p[3]?' · повернено':''}</small></div><em>${p[1]} ⭐</em>${p[3]?'':`<button class="i" data-r="${i}" aria-label="Повернути зірки">↩️</button>`}</div>`,'Оплат ще не було'),
+ chat:()=>{const gone=C.m<0;return `<h1>${esc(C.t||'Без назви')}</h1><div class="grid">${box(C.w,'вгадано слів')}${box(gone?'–':C.m,gone?'бота вже нема в чаті':'учасників, разом із ботом')}</div>
+ <h2>Набір слів</h2><div class="box"><select id="p" aria-label="Набір слів" ${gone?'disabled':''}>${D.packs.map(([k,t,n,f])=>`<option value="${k}" ${k===C.p?'selected':''} ${f||C.o?'':'disabled'}>${esc(t)} (${n})${f||C.o?'':' 🔒'}</option>`).join('')}</select><button class="b q" data-a="open">${C.o?'Закрити платні набори':'🎁 Подарувати всі набори'}</button></div>
+ ${gone?'':`<h2>Написати в цей чат</h2><div class="box"><textarea id="t" maxlength="1000"></textarea><button class="b" data-a="say">Надіслати</button></div>`}
+ <h2>Гравці</h2>${list(C.s,(p,i)=>`<div class="row"><em>${i+1}</em><div><strong>${esc(p[0])}</strong></div><em>${p[1]} 🎯</em></div>`,'Ще ніхто не вгадав')}
+ ${gone?'':'<button class="b r" data-a="leave">Вийти ботом із чату</button>'}<button class="b q" data-a="back">Назад</button>`}};
+function draw(top){m.innerHTML=C?V.chat():V[tab]();$('#n').hidden=false;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===tab);if(top)scrollTo(0,0);if(tg.isVersionAtLeast('6.1'))C?tg.BackButton.show():tg.BackButton.hide()}
+const back=()=>{C=null;draw(true)};if(tg.isVersionAtLeast('6.1'))tg.BackButton.onClick(back);
+const send=(x)=>tg.sendData(JSON.stringify(x)); // додаток закриється, а бот відповість у чаті
+const words=()=>$('#t').value.trim()||(tell('Напиши текст'),'');
+const A={back,load:()=>send({do:'home'}),
+ async open(){if(await ask(C.o?'Закрити цьому чату платні набори?':'Подарувати цьому чату всі набори слів?'))send({do:'open',id:C.i,on:!C.o})},
+ async say(){const text=words();if(text&&await ask(`Надіслати в «${C.t||'чат'}»?`))send({do:'say',id:C.i,text})},
+ async leave(){if(await ask('Бот вийде з цього чату. Точно?'))send({do:'leave',id:C.i})},
+ async all(){const text=words();if(text&&await ask('Надіслати в усі чати? Можна раз на добу.'))send({do:'all',text})}};
+document.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){tab=d.t;C=null;draw(true)}else if(d.c){C=D.chats[d.c];draw(true)}
+ else if(d.r){const p=D.pays[d.r];if(await ask(`Повернути ${p[1]} ⭐? Скасувати це не можна.`))send({do:'refund',code:p[0]})}
+ else if(d.a)A[d.a]()});
+document.addEventListener('change',async(e)=>{if(e.target.id!=='p')return;if(await ask('Змінити набір слів у цьому чаті?'))send({do:'pack',id:C.i,pack:e.target.value});else draw()});
+try{const s=atob(location.hash.slice(1).split(/[?&]/)[0].replace(/-/g,'+').replace(/_/g,'/'));D=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,(c)=>c.charCodeAt(0))));draw()}catch(e){m.innerHTML='<p class="empty">Напиши боту /admin і відкрий панель кнопкою, яку він надішле.</p>'}
+</script></body></html>
