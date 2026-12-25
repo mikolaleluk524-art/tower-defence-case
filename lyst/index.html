@@ -26,7 +26,7 @@ const ago=(t)=>{if(!t)return 'ще ні';const s=NOW-t;return s<300?'щойно'
 const day=(t)=>new Date(t*1000).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const ART='https://raw.githubusercontent.com/mikolaleluk524-art/nevidomyi-bot/card-art/cards/',ORDER=[9,12,13,14,1,2,3,4,5,6,7,8,10,11];
 const pic=(n)=>n===10||n===11?`🎵<br>Відео ${n-9}`:`<img loading="lazy" alt="Картинка ${n}" src="${n>8?`../rizdvo/cards/${n}.jpg`:ART+n+'.jpg'}">`;
-const SRC={'':'Самі знайшли',card:'Через листівку',fortune:'Через передбачення',quiz:'Через вікторину'};
+const SRC={'':'Самі знайшли',card:'Через листівку',fortune:'Через передбачення',quiz:'Через вікторину',santa:'З Таємного Санти',croc:'З «Крокодила»',web:'Із сайту'};
 const box=(n,t)=>`<div class="box"><b>${n}</b><span>${t}</span></div>`;
 const list=(a,f,none)=>`<div class="list">${a.length?a.map(f).join(''):`<p class="empty">${none}</p>`}</div>`;
 const V={
