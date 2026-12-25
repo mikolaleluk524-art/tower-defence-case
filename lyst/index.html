@@ -65,7 +65,7 @@ const A={
  think:(b)=>{W.topic=$('#q').value.trim()||'різне';return wait(b,'🤖 Думаю…',async()=>{
   W.list=await ai('Ти пишеш короткі добрі жартівливі передбачення на 2027 рік. Чиста літературна українська, на «ти», одне речення до 90 знаків. Нічого про хворобу, смерть, війну, політику. Без порад щодо грошей. Відповідай лише JSON-масивом рядків.',['Тема: дім. Дай 3 передбачення.','["Загублена шкарпетка нарешті повернеться до пари.","Сусід несподівано пригостить тебе пирогом.","Твій диван стане улюбленим місцем усіх друзів."]'],`Тема: ${W.topic}. Дай 8 різних передбачень.`,(s)=>{
   let a=[];try{a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1))}catch(e){}
-  a=[...new Set(a.map((w)=>String(w).trim()))].filter((w)=>w.length>9&&w.length<=120&&!/[ыэъё<>]/i.test(w)&&!D.f.includes(w)).slice(0,12);
+  a=[...new Set(a.map((w)=>String(w).trim()))].filter((w)=>w.length>9&&w.length<=120&&!/[ыэъёa-z<>]/i.test(w)&&!D.f.includes(w)).slice(0,12);
   return a.length>2&&a.map((w)=>({w,on:true}))},b);if(tab==='fort')draw()})},
  async add(){const list=W.list.filter((x)=>x.on).map((x)=>x.w);if(list.length)send({do:'fort',list});else tell('Обери хоч одне')},
  async card(){const text=words();if(text)send({do:'card',art:W.art,text})},
