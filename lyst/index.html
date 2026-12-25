@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Листівки: адмін</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-secondary-bg-color,#f6f1ee);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));--ink:var(--tg-theme-text-color,#13231a);--dim:var(--tg-theme-hint-color,#6d7f74);--go:#c0392f;--red:var(--tg-theme-destructive-text-color,#b3261e);--line:color-mix(in srgb,var(--dim) 22%,transparent)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding:14px 14px calc(88px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 2px 14px;display:flex;align-items:center;gap:8px}h1 button{margin-left:auto}h2{font-size:14px;color:var(--dim);font-weight:600;margin:20px 4px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box,.list{background:var(--card);border-radius:16px}.box{padding:14px}.box b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.box span{color:var(--dim);font-size:14px}
+.list{overflow:hidden}.row{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;min-height:52px}.row+.row{border-top:1px solid var(--line)}.row div{min-width:0;flex:1}.row strong{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--dim);font-size:13px}.row em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+button{cursor:pointer}button.row:active{background:var(--line)}.b{border:0;border-radius:12px;padding:13px 14px;font-family:inherit;font-size:16px;font-weight:600;background:var(--go);color:#fff;width:100%;margin-top:10px}.b.q{background:var(--line);color:var(--ink)}.b.r{background:none;color:var(--red)}.b:disabled{opacity:.5}.i{border:0;background:var(--card);color:var(--ink);border-radius:12px;width:44px;height:44px;font-size:19px}
+textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:inherit;padding:12px}textarea{min-height:92px;resize:vertical;display:block}select{height:48px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;border:0;background:none;color:var(--dim);font:600 12px/1.3 system-ui,sans-serif;padding:6px 0;border-radius:10px}nav button i{display:block;font-style:normal;font-size:21px}nav button.on{color:var(--go)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:15px}.chips button.on{background:var(--go);border-color:var(--go);color:#fff}input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:inherit;padding:12px;height:48px}.note{color:var(--dim);font-size:14px;margin:10px 2px 0}.empty{padding:26px 16px;text-align:center;color:var(--dim)}:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.arts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.arts button{border:3px solid transparent;border-radius:12px;padding:0;overflow:hidden;background:var(--line);aspect-ratio:1;color:var(--ink);font:600 13px/1.2 system-ui,sans-serif}.arts button.on{border-color:var(--go)}.arts img{width:100%;height:100%;object-fit:cover;display:block}.tick{width:100%;text-align:left;border-radius:14px!important}
+</style></head><body><main id="m"><p class="empty">Завантажую…</p></main>
+<nav id="n" hidden><button data-t="home"><i>🎄</i>Головна</button><button data-t="card"><i>💌</i>Листівка</button><button data-t="fort"><i>🔮</i>ШІ</button><button data-t="people"><i>👥</i>Люди</button><button data-t="pays"><i>⭐</i>Оплати</button></nav>
+<script>
+const tg=window.Telegram.WebApp,$=(s)=>document.querySelector(s),m=$('#m');let D=null,tab='home',C=null;
+tg.ready();tg.expand();
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ask=(t)=>new Promise((r)=>tg.isVersionAtLeast('6.2')?tg.showConfirm(t,r):r(confirm(t)));
+const tell=(t)=>tg.isVersionAtLeast('6.2')?tg.showAlert(t):alert(t);
+const NOW=Math.floor(Date.now()/1000);
+const many=(n,a,b,c)=>{const x=n%10,y=n%100;return `${n} ${x===1&&y!==11?a:x>1&&x<5&&(y<12||y>14)?b:c}`};
+const ago=(t)=>{if(!t)return 'ще ні';const s=NOW-t;return s<300?'щойно':s<3600?many(Math.floor(s/60),'хвилину','хвилини','хвилин')+' тому':s<86400?many(Math.floor(s/3600),'годину','години','годин')+' тому':many(Math.floor(s/86400),'день','дні','днів')+' тому'};
+const day=(t)=>new Date(t*1000).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const ART='https://raw.githubusercontent.com/mikolaleluk524-art/nevidomyi-bot/card-art/cards/',ORDER=[9,1,2,3,4,5,6,7,8,10,11];
+const pic=(n)=>n>9?`🎵<br>Відео ${n-9}`:`<img loading="lazy" alt="Картинка ${n}" src="${n===9?'../rizdvo/cards/9.jpg':ART+n+'.jpg'}">`;
+const SRC={'':'Самі знайшли',card:'Через листівку',fortune:'Через передбачення',quiz:'Через вікторину'};
+const box=(n,t)=>`<div class="box"><b>${n}</b><span>${t}</span></div>`;
+const list=(a,f,none)=>`<div class="list">${a.length?a.map(f).join(''):`<p class="empty">${none}</p>`}</div>`;
+const V={
+ home:()=>`<h1>🎄 Листівки<button class="i" data-a="load" aria-label="Оновити">🔄</button></h1><div class="grid">${box(D.sum[0],'людей')}${box('+'+D.sum[1],'нових за добу')}${box(D.sum[2],'листівок зі своїм текстом')}${box('+'+D.sum[3],'листівок за добу')}${box(D.sum[4],'відкрили друзі')}${box(D.sum[5]+' ⭐','зароблено')}</div>
+ <h2>Написати всім, хто користується ботом</h2><div class="box">${D.left?`<p class="note" style="margin:0">Ще не отримали: ${D.left}</p><button class="b" data-a="more">Надіслати далі</button>`:`<textarea id="t" maxlength="1000" placeholder="Наприклад: привітати з Новим роком і нагадати про листівки"></textarea><button class="b q" data-a="help">✨ Хай напише ШІ</button><button class="b" data-a="all">Надіслати: ${many(D.can,'людина','людини','людей')}</button><p class="note">Раз на добу. Під текстом є кнопка «Не надсилати новини».</p>`}</div>
+ <h2>Звідки приходять</h2>${list(D.src,(x)=>`<div class="row"><div><strong>${esc(SRC[x[0]]||x[0])}</strong></div><em>${x[1]}</em></div>`,'Ще нікого')}<p class="empty">Дані за ${day(D.t)}</p>`,
+ card:()=>`<h1>💌 Своя листівка</h1><div class="box"><div class="arts">${ORDER.map((n)=>`<button data-p="${n}" class="${W.art===n?'on':''}" aria-pressed="${W.art===n}">${pic(n)}</button>`).join('')}</div></div>
+ <h2>Побажання</h2><div class="box"><textarea id="t" maxlength="600" placeholder="Напиши сам або дай ШІ ідею: мамі, здоровʼя і спокою">${esc(W.text)}</textarea><button class="b q" data-a="wish">✨ Хай напише ШІ</button><button class="b" data-a="card">Зробити листівку</button><p class="note">Готову бот надішле тобі в чат, звідти можна переслати будь-кому.</p></div>`,
+ fort:()=>`<h1>🔮 Нові передбачення</h1><div class="box"><input id="q" maxlength="60" placeholder="Про що: гроші, кохання, коти…" aria-label="Тема передбачень" value="${esc(W.topic)}"><div class="chips">${['Гроші','Кохання','Робота','Подорожі','Коти','Смішні'].map((x)=>`<button data-q="${x}">${x}</button>`).join('')}</div><button class="b" data-a="think">Придумати</button></div>
+ ${W.list.length?`<h2>Зніми ті, що не подобаються</h2><div class="box"><div class="chips" style="margin:0">${W.list.map((x,i)=>`<button data-w="${i}" class="tick ${x.on?'on':''}" aria-pressed="${x.on}">${esc(x.w)}</button>`).join('')}</div><button class="b" data-a="add">Додати в бота: ${W.list.filter((x)=>x.on).length}</button></div>`:''}
+ <h2>Уже додані: ${D.fn}</h2>${list(D.f,(x)=>`<div class="row"><div>${esc(x)}</div></div>`,'Поки лише ті, що були в боті')}${D.fn?'<button class="b r" data-a="wipe">Прибрати всі додані</button>':''}`,
+ people:()=>`<h1>👥 Хто робить листівки</h1>`+list(D.people,(p,i)=>`<div class="row"><div><strong>${p[5]?'⭐ ':''}${esc(p[1])}</strong><small>${many(p[2],'листівка','листівки','листівок')} · відкрили ${p[3]} · ${ago(p[4])}</small></div><button class="i" data-g="${i}" aria-label="${p[5]?'Закрити золоті картинки':'Подарувати золоті картинки'}">${p[5]?'🔒':'🎁'}</button></div>`,'Ще ніхто')+`<p class="empty">🎁 дарує людині золоті картинки. Тексти чужих листівок тут не показуються.</p><h2>Улюблені картинки</h2>`+list(D.arts,(a)=>`<div class="row"><div><strong>${a[0]>9?'🎵 Відео '+(a[0]-9):'Картинка '+(ORDER.indexOf(a[0])+1)}</strong></div><em>${a[1]}</em></div>`,'Ще жодної'),
+ pays:()=>`<h1>⭐ Оплати</h1>`+list(D.pays,(p,i)=>`<div class="row"><div><strong>Золоті картинки</strong><small>${day(p[2])}${p[3]?' · повернено':''}</small></div><em>${p[1]} ⭐</em>${p[3]?'':`<button class="i" data-r="${i}" aria-label="Повернути зірки">↩️</button>`}</div>`,'Оплат ще не було')};
+function draw(top){m.innerHTML=V[tab]();$('#n').hidden=false;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===tab);if(top)scrollTo(0,0)}
+const W={topic:'',list:[],art:9,text:''};
+const keep=()=>{if(tab==='card')W.text=$('#t').value;if(tab==='fort')W.topic=$('#q').value};
+const flat=(s)=>{s=s.replace(/[*_`#]/g,'').replace(/^["«]([\s\S]*)["»]$/,'$1').trim();return s.length>10&&s.length<550&&!/[ыэъё]/i.test(s)&&s};
+// Безкоштовний ШІ без ключа. Туди йде лише тема чи ідея тексту, без людей і листівок.
+// Ліміт там малий, тож є запасні: інші моделі, а потім Pollinations (одна відповідь на 45 секунд).
+const OVH='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',POL='https://text.pollinations.ai/openai';
+async function ask1(url,model,messages){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model,temperature:.5,messages})});
+  if(!r.ok){const m=/after (\d+)s/.exec(await r.text());return{later:m?+m[1]:0}}
+  return{text:String((await r.json()).choices[0].message.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim()}}catch(e){return{}}finally{clearTimeout(t)}}
+async function ai(sys,shots,user,good,b){const m=[{role:'system',content:sys},...shots.map((x,i)=>({role:i%2?'assistant':'user',content:x})),{role:'user',content:user}];
+ for(const x of ['gemma-4-26b-a4b','Meta-Llama-3_3-70B-Instruct','gpt-oss-120b','Mistral-Small-3.2-24B-Instruct-2506']){const r=await ask1(OVH,x,m),v=r.text&&good(r.text);if(v)return v}
+ for(let i=0;i<2;i++){const r=await ask1(POL,'openai',m),v=r.text&&good(r.text);if(v)return v;if(i)break;
+  for(let n=Math.min(r.later||46,60)+1;n>0;n--){b.textContent=`🤖 Черга, ще ${n} с`;await new Promise((z)=>setTimeout(z,1000))}b.textContent='🤖 Думаю…'}
+ throw Error('ШІ зараз зайнятий. Спробуй за хвилину.')}
+const wait=async(b,t,f)=>{const was=b.textContent;b.disabled=true;b.textContent=t;try{await f()}catch(e){tell(e.message)}finally{b.disabled=false;b.textContent=was}};
+const send=(x)=>tg.sendData(JSON.stringify(x)); // додаток закриється, а бот відповість у чаті
+const words=()=>$('#t').value.trim()||(tell('Напиши текст'),'');
+const A={
+ help:(b)=>wait(b,'🤖 Пишу…',async()=>{const t=$('#t'),idea=t.value.trim()||'нагадати про листівки до Нового року';t.value=await ai('Ти пишеш одне коротке повідомлення від бота святкових листівок для людей в Україні. Чиста українська, тепло, на «ви», одне-три речення, один емодзі. Перекажи лише те, що в темі: не вигадуй призів, знижок, дат і функцій. Поверни лише саме повідомлення.',['Тема: нагадати привітати рідних','🎄 Хтось із рідних точно чекає на ваше привітання. Зробіть листівку зі своїм побажанням, це одна хвилина!'],`Тема: ${idea}`,flat,b)}),
+ wish:(b)=>wait(b,'🤖 Пишу…',async()=>{const idea=$('#t').value.trim()||'рідним, здоров’я і миру';const s=await ai('Ти пишеш святкове побажання для листівки до Різдва і Нового року. Чиста літературна українська, щиро і просто, як пише жива людина, два-чотири речення, не більше одного емодзі. Без віршів, без підпису, без вигаданих фактів. Поверни лише саме побажання.',['Кому і про що: сестрі, радості','Сестричко, з Різдвом! Нехай у новому році в тебе буде багато причин сміятися і мало причин хвилюватися. Обіймаю тебе міцно ❤️'],`Кому і про що: ${idea}`,flat,b);W.text=s;if(tab==='card')$('#t').value=s}),
+ think:(b)=>{W.topic=$('#q').value.trim()||'різне';return wait(b,'🤖 Думаю…',async()=>{
+  W.list=await ai('Ти пишеш короткі добрі жартівливі передбачення на 2027 рік. Чиста літературна українська, на «ти», одне речення до 90 знаків. Нічого про хворобу, смерть, війну, політику. Без порад щодо грошей. Відповідай лише JSON-масивом рядків.',['Тема: дім. Дай 3 передбачення.','["Загублена шкарпетка нарешті повернеться до пари.","Сусід несподівано пригостить тебе пирогом.","Твій диван стане улюбленим місцем усіх друзів."]'],`Тема: ${W.topic}. Дай 8 різних передбачень.`,(s)=>{
+  let a=[];try{a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1))}catch(e){}
+  a=[...new Set(a.map((w)=>String(w).trim()))].filter((w)=>w.length>9&&w.length<=120&&!/[ыэъё<>]/i.test(w)&&!D.f.includes(w)).slice(0,12);
+  return a.length>2&&a.map((w)=>({w,on:true}))},b);if(tab==='fort')draw()})},
+ async add(){const list=W.list.filter((x)=>x.on).map((x)=>x.w);if(list.length)send({do:'fort',list});else tell('Обери хоч одне')},
+ async card(){const text=words();if(text)send({do:'card',art:W.art,text})},
+ async wipe(){if(await ask('Прибрати всі додані передбачення?'))send({do:'wipe'})},load:()=>send({do:'home'}),more:()=>send({do:'more'}),
+ async all(){const text=words();if(text&&await ask(`Надіслати всім (${D.can})? Можна раз на добу.`))send({do:'all',text})}};
+document.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){keep();tab=d.t;draw(true)}
+ else if(d.r){const p=D.pays[d.r];if(await ask(`Повернути ${p[1]} ⭐? Скасувати це не можна.`))send({do:'refund',code:p[0]})}
+ else if(d.g){const p=D.people[d.g];if(await ask(`${p[5]?'Закрити золоті картинки':'Подарувати золоті картинки'}: ${p[1]}?`))send({do:'gift',id:p[0],on:!p[5]})}
+ else if(d.p){keep();W.art=+d.p;for(const x of document.querySelectorAll('[data-p]')){x.classList.toggle('on',x===b);x.ariaPressed=x===b}}
+ else if(d.q){$('#q').value=d.q}else if(d.w){keep();W.list[d.w].on=!W.list[d.w].on;const y=scrollY;draw();scrollTo(0,y)}
+ else if(d.a)A[d.a](b)});
+try{const s=atob(location.hash.slice(1).split(/[?&]/)[0].replace(/-/g,'+').replace(/_/g,'/'));D=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,(c)=>c.charCodeAt(0))));draw()}catch(e){m.innerHTML='<p class="empty">Напиши боту /admin і відкрий панель кнопкою, яку він надішле.</p>'}
+</script></body></html>
