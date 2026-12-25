@@ -45,19 +45,27 @@ function draw(top){m.innerHTML=C?V.chat():V[tab]();$('#n').hidden=false;for(cons
 const back=()=>{C=null;draw(true)};if(tg.isVersionAtLeast('6.1'))tg.BackButton.onClick(back);
 const W={topic:'',list:[]};
 // Безкоштовний ШІ без ключа. Туди йде лише тема чи ідея тексту, без чатів і гравців.
-async function ai(sys,user){for(const model of ['gemma-4-26b-a4b','Meta-Llama-3_3-70B-Instruct']){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
- try{const r=await fetch('https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model,temperature:.8,messages:[{role:'system',content:sys},{role:'user',content:user}]})});if(r.ok){const s=(await r.json()).choices[0].message.content.trim();if(s)return s}}catch(e){}finally{clearTimeout(t)}}
+// Ліміт там малий, тож є запасні: інші моделі, а потім Pollinations (одна відповідь на 45 секунд).
+const OVH='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',POL='https://text.pollinations.ai/openai';
+async function ask1(url,model,messages){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const r=await fetch(url,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model,temperature:.5,messages})});
+  if(!r.ok){const m=/after (\d+)s/.exec(await r.text());return{later:m?+m[1]:0}}
+  return{text:String((await r.json()).choices[0].message.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim()}}catch(e){return{}}finally{clearTimeout(t)}}
+async function ai(sys,shots,user,good,b){const m=[{role:'system',content:sys},...shots.map((x,i)=>({role:i%2?'assistant':'user',content:x})),{role:'user',content:user}];
+ for(const x of ['gemma-4-26b-a4b','Meta-Llama-3_3-70B-Instruct','gpt-oss-120b','Mistral-Small-3.2-24B-Instruct-2506']){const r=await ask1(OVH,x,m),v=r.text&&good(r.text);if(v)return v}
+ for(let i=0;i<2;i++){const r=await ask1(POL,'openai',m),v=r.text&&good(r.text);if(v)return v;if(i)break;
+  for(let n=Math.min(r.later||46,60)+1;n>0;n--){b.textContent=`🤖 Черга, ще ${n} с`;await new Promise((z)=>setTimeout(z,1000))}b.textContent='🤖 Думаю…'}
  throw Error('ШІ зараз зайнятий. Спробуй за хвилину.')}
 const wait=async(b,t,f)=>{const was=b.textContent;b.disabled=true;b.textContent=t;try{await f()}catch(e){tell(e.message)}finally{b.disabled=false;b.textContent=was}};
 const send=(x)=>tg.sendData(JSON.stringify(x)); // додаток закриється, а бот відповість у чаті
 const words=()=>$('#t').value.trim()||(tell('Напиши текст'),'');
 const A={back,
  think:(b)=>{W.topic=$('#q').value.trim()||'різне';return wait(b,'🤖 Думаю…',async()=>{
-  const s=await ai('Ти укладаєш українські слова для гри «Крокодил»: одна людина пояснює слово, інші вгадують. Пиши лише літературною українською, без русизмів, імен і вигаданих слів. Відповідай лише JSON-масивом рядків.',`Тема: ${W.topic}. Дай 24 різні відомі слова або короткі словосполучення (іменники в однині, малими літерами). Не лише найочевидніші. Уже були: ${W.list.map((x)=>x.w).join(', ')||'нічого'}.`);
+  W.list=await ai('Ти укладаєш українські слова для гри «Крокодил»: одна людина пояснює слово, інші вгадують. Пиши лише літературною українською, без русизмів, імен і вигаданих слів. Відповідай лише JSON-масивом рядків.',['Тема: кухня. Дай 8 слів.','["сковорода","кухар","чайник","рецепт","фартух","друшляк","мити посуд","холодильник"]'],`Тема: ${W.topic}. Дай 24 різні відомі слова або короткі словосполучення (іменники в однині, малими літерами). Не лише найочевидніші. Уже були: ${W.list.map((x)=>x.w).join(', ')||'нічого'}.`,(s)=>{
   let a=[];try{a=JSON.parse(s.slice(s.indexOf('['),s.lastIndexOf(']')+1))}catch(e){}
   a=[...new Set(a.map((w)=>String(w).trim().toLowerCase().replace(/['`ʼ]/g,'’')))].filter((w)=>/^[а-щьюяіїєґ’ -]{2,30}$/.test(w)).slice(0,30);
-  if(!a.length)throw Error('ШІ відповів дурницю. Спробуй ще раз.');W.list=a.map((w)=>({w,on:true}));if(tab==='ai'&&!C)draw()})},
- help:(b)=>wait(b,'🤖 Пишу…',async()=>{const t=$('#t'),idea=t.value.trim()||'клич пограти сьогодні ввечері';const s=await ai('Ти пишеш короткі повідомлення від бота гри «Крокодил» у дружні українські чати. Весело, на «ви», до 250 знаків, один-два емодзі. Не вигадуй призів, знижок, дат і нових функцій. Без Markdown і лапок навколо. Поверни лише текст.',`Про що написати: ${idea}`);t.value=s.replace(/[*_`#]/g,'').slice(0,1000)}),
+  return a.length>5&&a.map((w)=>({w,on:true}))},b);if(tab==='ai'&&!C)draw()})},
+ help:(b)=>wait(b,'🤖 Пишу…',async()=>{const t=$('#t'),idea=t.value.trim()||'клич пограти сьогодні ввечері';t.value=await ai('Ти пишеш одне коротке повідомлення від бота гри «Крокодил» в український чат. Чиста українська, весело, на «ви», одне-три речення, один емодзі. Перекажи лише те, що в темі: не наводь прикладів слів, не вигадуй призів, дат і функцій. Поверни лише саме повідомлення.',['Тема: зібратися сьогодні ввечері пограти','🐊 Збираймося сьогодні ввечері на «Крокодила»! Кличте друзів у чат і тисніть /game.'],`Тема: ${idea}`,(s)=>{s=s.replace(/[*_`#]/g,'').trim();return s.length>10&&s.length<500&&!/[ыэъё]/i.test(s)&&s},b)}),
  async add(){const list=W.list.filter((x)=>x.on).map((x)=>x.w);if(list.length)send({do:'words',list});else tell('Обери хоч одне слово')},
  async wipe(){if(await ask('Прибрати всі додані слова з гри?'))send({do:'wipe'})},load:()=>send({do:'home'}),
  async open(){if(await ask(C.o?'Закрити цьому чату платні набори?':'Подарувати цьому чату всі набори слів?'))send({do:'open',id:C.i,on:!C.o})},
